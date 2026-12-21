@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# lion: turn an Arch install (KDE or anything else) into Hyprland + MacShell with the OS X Lion theme,
+# lion: turn an Arch or CachyOS install (KDE or anything else) into Hyprland + MacShell with the OS X Lion theme,
 # and remove the other desktops / window managers and what they left behind. Logs in through its own Lion login screen
 # (greetd + Quickshell: type your account name and password).
 #
@@ -31,7 +31,11 @@ step() { printf '\n\033[1;34m==>\033[0m \033[1m%s\033[0m\n' "$*"; }
 run()  { if [ "$DRY" = 1 ]; then printf '   [dry-run] %s\n' "$*"; else "$@"; fi; }
 installed() { pacman -Qq "$@" 2>/dev/null || true; }
 
-[ -f /etc/arch-release ] || { echo "This is for Arch Linux."; exit 1; }
+# Arch, or an Arch-based distro such as CachyOS (ID_LIKE=arch)
+if ! [ -f /etc/arch-release ] && ! grep -qsE '^(ID|ID_LIKE)=.*\barch\b' /etc/os-release; then
+    echo "This is for Arch Linux or an Arch-based distro (CachyOS, EndeavourOS, ...)."; exit 1
+fi
+command -v pacman >/dev/null || { echo "pacman not found."; exit 1; }
 [ "$(id -u)" -ne 0 ] || { echo "Run as your normal user (it asks for sudo itself), not as root."; exit 1; }
 [ "$DRY" = 1 ] || sudo -v
 
@@ -160,20 +164,27 @@ fi
 # ───────────── 5. debloat: other desktops, window managers, display managers, their leftovers ─────────────
 step "Finding old desktops and window managers"
 GROUPS_OLD=(plasma kde-applications kf6 kf5 gnome gnome-extra gnome-circle xfce4 xfce4-goodies lxqt lxde cinnamon mate mate-extra budgie deepin deepin-extra)
-PKGS_OLD=(plasma-meta kde-applications-meta plasma-desktop plasma-workspace kwin sddm sddm-kcm gdm lightdm lightdm-gtk-greeter lxdm ly
+PKGS_OLD=(plasma-meta kde-applications-meta plasma-desktop plasma-workspace kwin sddm sddm-kcm plasma-login-manager cachyos-themes-sddm gdm lightdm lightdm-gtk-greeter lxdm ly
           xdg-desktop-portal-kde xdg-desktop-portal-gnome xdg-desktop-portal-wlr polkit-kde-agent
           sway swaybg swayidle swaylock i3-wm i3status i3lock bspwm sxhkd awesome openbox qtile river niri wayfire labwc
           dwm xmonad herbstluftwm fluxbox icewm
           waybar polybar mako dunst swaync wofi rofi rofi-wayland nwg-dock-hyprland hyprpanel aylurs-gtk-shell
+          noctalia-shell dms-shell mangowc mango cosmic-session
           konsole dolphin kate ark gwenview okular spectacle discover plasma-nm plasma-pa)
-REMOVE=$( { for g in "${GROUPS_OLD[@]}"; do pacman -Qgq "$g" 2>/dev/null || true; done; installed "${PKGS_OLD[@]}"; } | sort -u)
+# CachyOS ships each desktop's look as cachyos-<desktop>-settings (cachyos-kde-settings, cachyos-hyprland-settings, ...);
+# those go, the system-wide cachyos-settings stays
+CACHY_DE=$(pacman -Qq 2>/dev/null | grep -E '^cachyos-.+-settings$' | grep -vE '^cachyos-(settings|zsh-config|fish-config)$' || true)
+REMOVE=$( { for g in "${GROUPS_OLD[@]}"; do pacman -Qgq "$g" 2>/dev/null || true; done; installed "${PKGS_OLD[@]}"; echo "$CACHY_DE"; } | sort -u)
 
 # never remove what the new setup needs, even if an old desktop pulled it in as a dependency
 KEEP_EXPLICIT=(hyprland quickshell greetd kitty thunar networkmanager iwd wpa_supplicant pipewire pipewire-pulse pipewire-alsa
      wireplumber bluez bluez-utils power-profiles-daemon upower polkit hyprpolkitagent mesa vulkan-radeon vulkan-intel
      linux-firmware sof-firmware xdg-desktop-portal xdg-desktop-portal-hyprland xdg-desktop-portal-gtk sudo git base-devel
      noto-fonts noto-fonts-emoji ttf-inter)
-PROTECT=$(installed "${KEEP_EXPLICIT[@]}")
+# + the base system on Arch and CachyOS: kernels, firmware, microcode, drivers, boot loader, snapshots, CachyOS's own tools
+PROTECT=$( { installed "${KEEP_EXPLICIT[@]}"
+             pacman -Qq 2>/dev/null | grep -E '^(linux(-cachyos.*|-lts|-zen|-hardened)?(-headers)?|linux-firmware.*|.*-ucode|nvidia.*|lib32-nvidia.*|mesa.*|lib32-mesa.*|vulkan-.*|lib32-vulkan-.*|grub|efibootmgr|limine.*|systemd-boot.*|snapper|snap-pac|btrfs-progs|btrfs-assistant|cachyos-(settings|keyring|mirrorlist|v3-mirrorlist|v4-mirrorlist|znver4-mirrorlist|rate-mirrors|hooks|zsh-config|fish-config)|chwd|cachy-update|paru|yay|fish|zsh)$' || true
+           } | sort -u)
 [ -n "$PROTECT" ] && run sudo pacman -D --asexplicit $PROTECT >/dev/null
 REMOVE=$(comm -23 <(printf '%s\n' $REMOVE | sort -u) <(printf '%s\n' $PROTECT | sort -u) | tr '\n' ' ')
 
@@ -217,7 +228,11 @@ if [ -f /etc/greetd/config.toml ] && [ ! -f /etc/greetd/config.toml.prelion ]; t
     run sudo cp /etc/greetd/config.toml /etc/greetd/config.toml.prelion
 fi
 run sudo install -m 644 "$HERE/greeter/config.toml" /etc/greetd/config.toml
+# whatever login manager is on now (SDDM, Plasma Login Manager, GDM, LightDM, ly on any tty) is turned off
 run sudo systemctl disable display-manager.service 2>/dev/null || true
+for u in sddm plasmalogin gdm lightdm lxdm ly ly@tty1 ly@tty2; do
+    if systemctl is-enabled "$u.service" >/dev/null 2>&1; then run sudo systemctl disable "$u.service"; fi
+done
 run sudo systemctl enable greetd.service
 
 step "Done. Reboot and log in on the Lion login screen."

@@ -10,11 +10,11 @@ An OS X Lion look for Hyprland, built as a patch on top of [MacShell](https://gi
 - **Wallpapers:** three NASA images, downloaded at install (Webb's N159 star nursery is set)
 - **Login screen:** its own Lion login screen (greetd + Quickshell) on dark linen: type your account name and password; Sleep / Restart / Shut Down
 
-## Install (from any Arch install, e.g. KDE)
+## Install (Arch or CachyOS, any desktop)
 
 ```sh
 git clone https://github.com/meakaandre-tech/lion
-bash lion/install.sh --dry-run    # see what it would install and remove first
+bash lion/install.sh --dry-run    # see what it would install and remove first (fine from fish too)
 bash lion/install.sh
 ```
 
@@ -24,7 +24,7 @@ Best run from a TTY (Ctrl+Alt+F3) rather than inside the desktop it's about to r
 2. writes a base `~/.config/hypr/hyprland.lua` if you don't have one
 3. installs MacShell, pinned to the version the patch was tested on, with auto-updates off so they can't undo the patch
 4. applies the Lion patch, GTK theme, settings and NASA wallpapers
-5. **removes the old desktops**: KDE Plasma and KDE apps, GNOME, Xfce, LXQt, Cinnamon, MATE, Budgie, Deepin, other window managers (Sway, i3, bspwm, …), their bars and notification daemons, other display managers (SDDM, GDM, LightDM, ly), plus anything only they used. It lists everything and asks you to type `yes` first. Network, audio, Bluetooth, graphics and firmware packages are protected. Old config folders are moved to `~/.local/share/lion-backup/<date>/`, not deleted
+5. **removes the old desktops**: KDE Plasma and KDE apps, GNOME, Xfce, LXQt, Cinnamon, MATE, Budgie, Deepin, other window managers (Sway, i3, bspwm, …), their bars and notification daemons, other display managers (SDDM, Plasma Login Manager, GDM, LightDM, ly), CachyOS's desktop packages (`cachyos-kde-settings`, `cachyos-hyprland-settings`, Noctalia, …), plus anything only they used. It lists everything and asks you to type `yes` first. Network, audio, Bluetooth, graphics, firmware, kernels (incl. `linux-cachyos*`), the boot loader and snapshots (Limine, snapper), paru/yay, fish/zsh and CachyOS's system packages (`cachyos-settings`, keyring, mirrorlists, `chwd`) are protected. Old config folders are moved to `~/.local/share/lion-backup/<date>/`, not deleted
 6. installs the Lion login screen and switches the login manager to greetd
 
 Then reboot.
