@@ -357,30 +357,31 @@ ShellRoot {
                 BarButton { label: root.appName; bold: true; menu: "app"; screen: bar.modelData }
                 BarButton { label: "Window"; menu: "window"; screen: bar.modelData; visible: root.appId !== "" }
                 BarButton { label: "Go"; menu: "go"; screen: bar.modelData }
-                Row {   // numbered workspaces: current = mauve, has windows = bright, empty = dim
-                    anchors.verticalCenter: parent.verticalCenter
-                    leftPadding: 10; spacing: 4
-                    Repeater {
-                        model: {
-                            var ws = Hyprland.workspaces.values, top = 5;
-                            for (var i = 0; i < ws.length; i++) if (ws[i].id > top && ws[i].id <= 10) top = ws[i].id;
-                            var out = []; for (var n = 1; n <= top; n++) out.push(n); return out;
+            }
+
+            Row {   // numbered workspaces, centred: current = mauve, has windows = bright, empty = dim
+                anchors.centerIn: parent
+                spacing: 4
+                Repeater {
+                    model: {
+                        var ws = Hyprland.workspaces.values, top = 5;
+                        for (var i = 0; i < ws.length; i++) if (ws[i].id > top && ws[i].id <= 10) top = ws[i].id;
+                        var out = []; for (var n = 1; n <= top; n++) out.push(n); return out;
+                    }
+                    delegate: Rectangle {
+                        required property int modelData
+                        readonly property bool current: Hyprland.focusedWorkspace !== null && Hyprland.focusedWorkspace.id === modelData
+                        readonly property bool used: Hyprland.workspaces.values.some(w => w.id === modelData)
+                        width: 22; height: 18; radius: 5
+                        color: current ? root.mauve : wsMa.containsMouse ? root.surface1 : root.surface0
+                        Text {
+                            anchors.centerIn: parent
+                            text: parent.modelData
+                            color: parent.current ? root.base : parent.used ? root.textC : root.overlay1
+                            font.family: root.font; font.pixelSize: 11; font.weight: Font.Bold
                         }
-                        delegate: Rectangle {
-                            required property int modelData
-                            readonly property bool current: Hyprland.focusedWorkspace !== null && Hyprland.focusedWorkspace.id === modelData
-                            readonly property bool used: Hyprland.workspaces.values.some(w => w.id === modelData)
-                            width: 22; height: 18; radius: 5
-                            color: current ? root.mauve : wsMa.containsMouse ? root.surface1 : root.surface0
-                            Text {
-                                anchors.centerIn: parent
-                                text: parent.modelData
-                                color: parent.current ? root.base : parent.used ? root.textC : root.overlay1
-                                font.family: root.font; font.pixelSize: 11; font.weight: Font.Bold
-                            }
-                            MouseArea { id: wsMa; anchors.fill: parent; hoverEnabled: true
-                                        onClicked: root.hypr("hl.dsp.focus({ workspace = " + parent.modelData + " })") }
-                        }
+                        MouseArea { id: wsMa; anchors.fill: parent; hoverEnabled: true
+                                    onClicked: root.hypr("hl.dsp.focus({ workspace = " + parent.modelData + " })") }
                     }
                 }
             }
