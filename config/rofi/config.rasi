@@ -42,7 +42,7 @@ inputbar {
     border-radius: 10px;
     padding: 10px 14px;
     spacing: 10px;
-    children: [ prompt, entry ];
+    children: [ entry ];
 }
 prompt { text-color: @blue; }
 entry { placeholder: "Search"; placeholder-color: @subtext0; text-color: @text; cursor: text; }
