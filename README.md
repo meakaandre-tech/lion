@@ -3,16 +3,19 @@
 A light Catppuccin Mocha Hyprland rice for Arch and CachyOS, installed with one command. Kept small for gaming.
 
 - **Hyprland** (0.55+ Lua config, split into `~/.config/hypr/conf/*.lua`): rounded windows, mauve→blue borders, blur, spring animations
-- **Waybar** as a macOS-style menu bar: full width, thin, see-through with blur; logo (power menu) + app name + workspace dots on the left, CPU, RAM, battery, Bluetooth, Wi-Fi, brightness, volume and the clock on the right
+- **A macOS-style menu bar** (Quickshell, `~/.config/quickshell/macbar`): full width, thin, see-through with blur, with real dropdown menus
+  - left: **logo menu** (About This Computer, Software Update…, Force Quit…, Sleep / Restart… / Shut Down…, Lock Screen, Log Out), **app menu** (bold app name: open apps, new terminal, Hide / Quit app), **Window** (float, zoom, full screen, move to workspace, close), **Go** (Home, Downloads, Pictures, Screenshots, workspaces), workspace dots
+  - right: **battery** (source, time left, power mode, gaming mode), **Wi-Fi** (on/off, nearby networks, click to join), **Bluetooth** (on/off, paired devices, click to connect), **Spotlight** (Rofi), **Control Center** (Wi-Fi, Bluetooth, Do Not Disturb and Gaming Mode tiles, brightness and volume sliders, Now Playing), **clock** (calendar)
+  - no app menus like File / Edit: Wayland apps don't share those
 - **Rofi** launcher, **Mako** notifications, **Foot** terminal (JetBrains Mono Nerd Font), **hyprlock** lock screen, **hypridle**
 - **ly** as the login screen
 - GTK apps in dark Adwaita (adw-gtk3) with Papirus icons; three NASA wallpapers downloaded at install
 
 ## Low RAM for gaming
 
-- No tray applets running all the time: Wi-Fi (`nmtui`), Bluetooth (Blueman), volume (pavucontrol) and `btop` only open when you click them in the bar
+- No tray applets or background services: the bar reads Wi-Fi and Bluetooth with `nmcli` / `bluetoothctl` every 5 seconds, and network and device lists only load while their menu is open
 - Wallpaper is `swaybg`; the terminal is a `foot` server, so new terminals cost almost nothing
-- **SUPER + G — gaming mode:** turns off blur, shadows, animations, gaps and rounding, and closes the bar and notifications. Press it again to bring everything back
+- **SUPER + G — gaming mode:** turns off blur, shadows, animations, gaps and rounding, and closes the menu bar and notifications. Press it again to bring everything back
 - Games that block idle (Steam, mpv, browsers playing video) stop the dim / lock / sleep timers while they run
 
 ## Install (Arch or CachyOS, any desktop)
@@ -32,7 +35,7 @@ It asks for sudo, then:
 
 1. installs Hyprland and the rice's packages
 2. removes MacShell and the Lion theme if an earlier version of this repo installed them
-3. copies the configs into `~/.config` (`hypr`, `waybar`, `rofi`, `mako`, `foot`); anything already there is moved to `~/.local/share/lion-backup/<date>/`
+3. copies the configs into `~/.config` (`hypr`, `quickshell/macbar`, `rofi`, `mako`, `foot`); anything already there is moved to `~/.local/share/lion-backup/<date>/`
 4. **removes the old desktops**: KDE Plasma and its apps, GNOME, Xfce, LXQt, Cinnamon, MATE, Budgie, Deepin, other window managers, their bars and notification daemons, other login managers (SDDM, Plasma Login Manager, GDM, LightDM, greetd), CachyOS's desktop packages (`cachyos-kde-settings`, …), plus anything only they used. It lists everything and asks you to type `yes` first. Network, audio, Bluetooth, graphics, firmware, kernels (incl. `linux-cachyos*`), Limine / snapper, paru / yay, fish / zsh, Steam / gamemode and CachyOS's system packages are protected. Old config folders are moved to the backup, not deleted
 5. sets ly as the login screen
 
@@ -57,7 +60,7 @@ On CachyOS with btrfs, take a snapshot first so you can boot back from the Limin
 | 3-finger swipe | Switch workspace |
 | Super + G | Gaming mode on/off |
 | Super + L | Lock |
-| Super + Escape, or click the logo | Power menu (right-click the logo: app launcher) |
+| Super + Escape | Power menu |
 | Super + N | Dismiss notifications |
 | Print / Shift + Print / Super + Shift + P | Screenshot area / screen / area (saved to ~/Pictures/Screenshots and copied) |
 | Super + Shift + R | Reload config |
@@ -65,7 +68,7 @@ On CachyOS with btrfs, take a snapshot first so you can boot back from the Limin
 
 ## Changing things
 
-- Colours: `~/.config/hypr/conf/mocha.lua` (Hyprland), `~/.config/waybar/style.css`, `~/.config/rofi/config.rasi`, `~/.config/mako/config`, `~/.config/foot/foot.ini`
+- Colours: `~/.config/hypr/conf/mocha.lua` (Hyprland), the top of `~/.config/quickshell/macbar/shell.qml` (menu bar), `~/.config/rofi/config.rasi`, `~/.config/mako/config`, `~/.config/foot/foot.ini`
 - Screen scale: `~/.config/hypr/conf/monitors.lua`
 - Keys: `~/.config/hypr/conf/binds.lua`; startup apps: `conf/autostart.lua`; window rules: `conf/rules.lua`
 - Wallpaper: put an image path first in `~/.config/hypr/scripts/wallpaper.sh`

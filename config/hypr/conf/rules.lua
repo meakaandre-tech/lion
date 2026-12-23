@@ -24,10 +24,11 @@ hl.window_rule({
     float = true,
 })
 
--- blur behind the see-through top bar, like macOS
+-- blur behind the see-through menu bar and its dropdowns, like macOS
+-- (ignore_alpha: only the visible parts are blurred, not the invisible click-catcher behind an open menu)
 hl.layer_rule({
-    name  = "blur-waybar",
-    match = { namespace = "^waybar$" },
+    name  = "blur-macbar",
+    match = { namespace = "^(macbar|macbar-menu)$" },
     blur  = true,
     ignore_alpha = 0.2,
 })

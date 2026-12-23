@@ -1,5 +1,6 @@
 #!/usr/bin/env bash
-# A light Catppuccin Mocha Hyprland rice for Arch / CachyOS: Hyprland + Waybar + Rofi + Mako + Foot + hyprlock/hypridle,
+# A light Catppuccin Mocha Hyprland rice for Arch / CachyOS: Hyprland + a macOS-style Quickshell menu bar + Rofi + Mako
+# + Foot + hyprlock/hypridle,
 # logging in with ly. Kept small for gaming: no tray applets, and SUPER + G turns all effects and the bar off.
 #
 #   git clone https://github.com/meakaandre-tech/lion && bash lion/install.sh
@@ -43,7 +44,7 @@ command -v pacman >/dev/null || { echo "pacman not found."; exit 1; }
 # ───────────── 1. packages ─────────────
 step "Installing Hyprland and the rice"
 NEW=(hyprland hyprlock hypridle hyprpolkitagent xdg-desktop-portal-hyprland xdg-desktop-portal-gtk
-     waybar rofi mako foot swaybg ly
+     quickshell rofi mako foot swaybg ly fastfetch
      ttf-jetbrains-mono-nerd inter-font papirus-icon-theme adw-gtk-theme
      brightnessctl playerctl pavucontrol blueman grim slurp wl-clipboard libnotify btop thunar
      networkmanager pipewire pipewire-pulse wireplumber bluez bluez-utils git curl)
@@ -77,10 +78,12 @@ fi
 # ───────────── 3. configs ─────────────
 step "Installing the configs"
 run mkdir -p "$HOME/.config"
-for d in hypr waybar rofi mako foot; do
+for d in hypr rofi mako foot quickshell/macbar; do
     backup "$HOME/.config/$d"
+    run mkdir -p "$(dirname "$HOME/.config/$d")"
     run cp -R "$HERE/config/$d" "$HOME/.config/$d"
 done
+backup "$HOME/.config/waybar"     # the previous version of this rice used Waybar
 run chmod +x "$HOME/.config/hypr/scripts/gamemode.sh" "$HOME/.config/hypr/scripts/powermenu.sh" "$HOME/.config/hypr/scripts/wallpaper.sh"
 
 # GTK: dark Adwaita (adw-gtk3) + Papirus icons, to match
@@ -124,7 +127,7 @@ PKGS_OLD=(plasma-meta kde-applications-meta plasma-desktop plasma-workspace kwin
           sway swaybar swayidle swaylock i3-wm i3status i3lock bspwm sxhkd awesome openbox qtile river niri wayfire labwc
           dwm xmonad herbstluftwm fluxbox icewm
           polybar dunst swaync wofi nwg-dock-hyprland hyprpanel aylurs-gtk-shell
-          noctalia-shell dms-shell mangowc mango cosmic-session quickshell awww mpvpaper
+          noctalia-shell dms-shell mangowc mango cosmic-session awww mpvpaper waybar
           konsole dolphin kate ark gwenview okular spectacle discover plasma-nm plasma-pa kitty)
 CACHY_DE=$(pacman -Qq 2>/dev/null | grep -E '^cachyos-.+-settings$' | grep -vE '^cachyos-(settings|zsh-config|fish-config)$' || true)
 REMOVE=$( { for g in "${GROUPS_OLD[@]}"; do pacman -Qgq "$g" 2>/dev/null || true; done; installed "${PKGS_OLD[@]}"; echo "$CACHY_DE"; } | sort -u)
@@ -142,7 +145,7 @@ fi
 REMOVE=$(comm -23 <(printf '%s\n' $REMOVE | sort -u) <(printf '%s\n' $PROTECT | sort -u) | tr '\n' ' ')
 
 OLDCONF=()
-for p in "$HOME"/.config/{kdeglobals,kdedefaults,KDE,kde.org,kwin*,k*rc,plasma*,powermanagementprofilesrc,powerdevilrc,baloo*,breezerc,akonadi*,kactivitymanagerd*,Trolltech.conf,dolphinrc,konsolerc,katerc,gnome-*,xfce4,lxqt,cinnamon,mate,sway,i3,i3status,bspwm,sxhkd,awesome,openbox,qtile,river,niri,wayfire,labwc,polybar,dunst,swaync,wofi,kitty,noctalia,quickshell} \
+for p in "$HOME"/.config/{kdeglobals,kdedefaults,KDE,kde.org,kwin*,k*rc,plasma*,powermanagementprofilesrc,powerdevilrc,baloo*,breezerc,akonadi*,kactivitymanagerd*,Trolltech.conf,dolphinrc,konsolerc,katerc,gnome-*,xfce4,lxqt,cinnamon,mate,sway,i3,i3status,bspwm,sxhkd,awesome,openbox,qtile,river,niri,wayfire,labwc,polybar,dunst,swaync,wofi,kitty,noctalia} \
          "$HOME"/.local/share/{plasma*,kwalletd,kactivitymanagerd,baloo,konsole,dolphin,kscreen,kded*,kxmlgui5,sddm}; do
     [ -e "$p" ] && OLDCONF+=("$p")
 done
