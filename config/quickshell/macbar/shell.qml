@@ -360,25 +360,26 @@ ShellRoot {
                 BarButton { label: "Go"; menu: "go"; screen: bar.modelData }
             }
 
-            Row {   // numbered workspaces, centred: current = mauve, has windows = bright, empty = dim
+            Row {   // centred workspace numbers: only the current one (mauve) and ones with windows in them
                 anchors.centerIn: parent
                 spacing: 4
                 Repeater {
+                    // Hyprland removes a workspace once it's empty and you leave it, so the existing ones are exactly these
                     model: {
-                        var ws = Hyprland.workspaces.values, top = 5;
-                        for (var i = 0; i < ws.length; i++) if (ws[i].id > top && ws[i].id <= 10) top = ws[i].id;
-                        var out = []; for (var n = 1; n <= top; n++) out.push(n); return out;
+                        var ids = Hyprland.workspaces.values.map(w => w.id).filter(id => id > 0);
+                        if (Hyprland.focusedWorkspace && Hyprland.focusedWorkspace.id > 0 && ids.indexOf(Hyprland.focusedWorkspace.id) < 0)
+                            ids.push(Hyprland.focusedWorkspace.id);
+                        return ids.sort((x, y) => x - y);
                     }
                     delegate: Rectangle {
                         required property int modelData
                         readonly property bool current: Hyprland.focusedWorkspace !== null && Hyprland.focusedWorkspace.id === modelData
-                        readonly property bool used: Hyprland.workspaces.values.some(w => w.id === modelData)
-                        width: 22; height: 18; radius: 5
+                            width: 22; height: 18; radius: 5
                         color: current ? root.mauve : wsMa.containsMouse ? root.surface1 : root.surface0
                         Text {
                             anchors.centerIn: parent
                             text: parent.modelData
-                            color: parent.current ? root.base : parent.used ? root.textC : root.overlay1
+                            color: parent.current ? root.base : root.textC
                             font.family: root.font; font.pixelSize: 11; font.weight: Font.Bold
                         }
                         MouseArea { id: wsMa; anchors.fill: parent; hoverEnabled: true
