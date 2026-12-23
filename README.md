@@ -75,7 +75,7 @@ On CachyOS with btrfs, take a snapshot first so you can boot back from the Limin
 
 ## Updating
 
-Logo menu → **Update Lion…** (or run `sh ~/.config/hypr/scripts/update-lion.sh`). It pulls the latest version, copies the new configs in (your current ones go to `~/.local/share/lion-backup/<date>/` first), reloads Hyprland and restarts the bar. If an update also changes `install.sh`, it tells you to run `bash ~/lion/install.sh --keep-old`.
+Logo menu → **Update Lion…** (or run `sh ~/.config/hypr/scripts/update-lion.sh`). It runs in the background and tells you with notifications. It pulls the latest version, copies the new configs in (your current ones go to `~/.local/share/lion-backup/<date>/` first), reloads Hyprland and restarts the bar. If an update also changes `install.sh`, the notification tells you to run `bash ~/lion/install.sh --keep-old`. Log: `~/.cache/lion-update.log`.
 
 **Software Update…** in the same menu updates the system (`sudo pacman -Syu`).
 

@@ -437,7 +437,7 @@ ShellRoot {
         MenuPanel {
             MenuItem { label: "About This Computer"; onTriggered: root.sh("footclient -e sh -c 'fastfetch 2>/dev/null || (uname -a; cat /etc/os-release); echo; read -p \"Press Enter to close\" x'") }
             MenuSep {}
-            MenuItem { label: "Update Lion…"; onTriggered: root.sh("footclient -e sh ~/.config/hypr/scripts/update-lion.sh") }
+            MenuItem { label: "Update Lion…"; onTriggered: root.sh("sh ~/.config/hypr/scripts/update-lion.sh") }
             MenuItem { label: "Software Update…"; onTriggered: root.sh("footclient -e sh -c 'sudo pacman -Syu; read -p \"Done. Press Enter to close\" x'") }
             MenuItem { label: "Settings Folder…"; onTriggered: root.sh("thunar ~/.config/hypr") }
             MenuSep {}
