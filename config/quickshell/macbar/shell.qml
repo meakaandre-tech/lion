@@ -31,6 +31,9 @@ ShellRoot {
     readonly property color green: "#a6e3a1"
     readonly property color peach: "#fab387"
     readonly property color red: "#f38ba8"
+    readonly property color sapphire: "#74c7ec"
+    readonly property color lavender: "#b4befe"
+    readonly property color crust: "#11111b"
     readonly property string font: "Inter"
     readonly property string icons: "JetBrainsMono Nerd Font"
     readonly property int barH: 28
@@ -199,17 +202,18 @@ ShellRoot {
         property string menu: ""
         property var screen: null
         property real fontSize: iconFont ? 15 : 13
+        property color tint: root.textC
         signal clicked()
         implicitWidth: t.implicitWidth + 18
         height: root.barH - 6
         anchors.verticalCenter: parent ? parent.verticalCenter : undefined
         radius: 5
-        color: (menu !== "" && root.openMenu === menu && root.menuScreen === screen) || ma.containsMouse ? Qt.rgba(1, 1, 1, 0.14) : "transparent"
+        color: (menu !== "" && root.openMenu === menu && root.menuScreen === screen) ? root.surface1 : ma.containsMouse ? root.surface0 : "transparent"
         Text {
             id: t
             anchors.centerIn: parent
             text: bb.label
-            color: root.textC
+            color: bb.tint
             font.family: bb.iconFont ? root.icons : root.font
             font.pixelSize: bb.fontSize
             font.weight: bb.bold ? Font.Bold : Font.Medium
@@ -229,9 +233,9 @@ ShellRoot {
         width: menuWidth
         height: col.implicitHeight + 12
         radius: 10
-        color: Qt.rgba(0.118, 0.118, 0.18, 0.94)
+        color: root.mantle
         border.width: 1
-        border.color: Qt.rgba(0.27, 0.28, 0.35, 0.9)
+        border.color: root.surface1
         MouseArea { anchors.fill: parent }          // clicks on the panel don't close it
         Column { id: col; x: 6; y: 6; width: parent.width - 12; spacing: 0 }
     }
@@ -246,7 +250,7 @@ ShellRoot {
         width: parent ? parent.width : 200
         height: 26
         radius: 5
-        color: mma.containsMouse && usable ? root.blue : "transparent"
+        color: mma.containsMouse && usable ? root.mauve : "transparent"
         Text {
             x: 22; anchors.verticalCenter: parent.verticalCenter
             width: parent.width - 30 - h.implicitWidth; elide: Text.ElideRight
@@ -283,7 +287,7 @@ ShellRoot {
         property bool on: false
         signal toggled()
         width: 32; height: 18; radius: 9
-        color: on ? root.blue : root.surface2
+        color: on ? root.mauve : root.surface2
         Rectangle { width: 14; height: 14; radius: 7; y: 2; x: sw.on ? 16 : 2; color: "white"; Behavior on x { NumberAnimation { duration: 120 } } }
         MouseArea { anchors.fill: parent; onClicked: sw.toggled() }
     }
@@ -295,7 +299,7 @@ ShellRoot {
         width: parent ? parent.width : 200; height: 26
         Rectangle {
             id: track; anchors.fill: parent; radius: 13; color: root.surface0
-            Rectangle { width: Math.max(26, track.width * Math.max(0, Math.min(1, sl.value))); height: parent.height; radius: 13; color: root.textC }
+            Rectangle { width: Math.max(26, track.width * Math.max(0, Math.min(1, sl.value))); height: parent.height; radius: 13; color: root.lavender }
             Text { x: 8; anchors.verticalCenter: parent.verticalCenter; text: sl.icon; color: root.base; font.family: root.icons; font.pixelSize: 14 }
         }
         MouseArea {
@@ -316,7 +320,7 @@ ShellRoot {
         color: root.surface0
         Rectangle {
             id: dot; x: 10; anchors.verticalCenter: parent.verticalCenter
-            width: 32; height: 32; radius: 16; color: tl.on ? root.blue : root.surface2
+            width: 32; height: 32; radius: 16; color: tl.on ? root.mauve : root.surface2
             Text { anchors.centerIn: parent; text: tl.icon; font.family: root.icons; font.pixelSize: 16; color: tl.on ? root.base : root.textC }
         }
         Column {
@@ -342,28 +346,40 @@ ShellRoot {
 
             Rectangle {
                 anchors.fill: parent
-                color: Qt.rgba(0.118, 0.118, 0.18, 0.6)
-                Rectangle { anchors { left: parent.left; right: parent.right; bottom: parent.bottom } height: 1; color: Qt.rgba(0.27, 0.28, 0.35, 0.6) }
+                color: root.mantle
+                Rectangle { anchors { left: parent.left; right: parent.right; bottom: parent.bottom } height: 1; color: root.surface0 }
             }
 
             Row {   // left
                 anchors { left: parent.left; leftMargin: 8; top: parent.top; bottom: parent.bottom }
                 spacing: 2
-                BarButton { label: "󰣇"; iconFont: true; fontSize: 17; menu: "logo"; screen: bar.modelData }
+                BarButton { label: "󰣇"; iconFont: true; fontSize: 17; tint: root.blue; menu: "logo"; screen: bar.modelData }
                 BarButton { label: root.appName; bold: true; menu: "app"; screen: bar.modelData }
                 BarButton { label: "Window"; menu: "window"; screen: bar.modelData; visible: root.appId !== "" }
                 BarButton { label: "Go"; menu: "go"; screen: bar.modelData }
-                Row {   // workspace dots
+                Row {   // numbered workspaces: current = mauve, has windows = bright, empty = dim
                     anchors.verticalCenter: parent.verticalCenter
-                    leftPadding: 8; spacing: 6
+                    leftPadding: 10; spacing: 4
                     Repeater {
-                        model: Hyprland.workspaces.values.filter(w => w.id > 0)
-                        delegate: Text {
-                            required property var modelData
-                            text: modelData.active || (Hyprland.focusedWorkspace && Hyprland.focusedWorkspace.id === modelData.id) ? "●" : "○"
-                            color: text === "●" ? root.textC : root.overlay1
-                            font.pixelSize: 9
-                            MouseArea { anchors.fill: parent; anchors.margins: -4; onClicked: root.hypr("hl.dsp.focus({ workspace = " + modelData.id + " })") }
+                        model: {
+                            var ws = Hyprland.workspaces.values, top = 5;
+                            for (var i = 0; i < ws.length; i++) if (ws[i].id > top && ws[i].id <= 10) top = ws[i].id;
+                            var out = []; for (var n = 1; n <= top; n++) out.push(n); return out;
+                        }
+                        delegate: Rectangle {
+                            required property int modelData
+                            readonly property bool current: Hyprland.focusedWorkspace !== null && Hyprland.focusedWorkspace.id === modelData
+                            readonly property bool used: Hyprland.workspaces.values.some(w => w.id === modelData)
+                            width: 22; height: 18; radius: 5
+                            color: current ? root.mauve : wsMa.containsMouse ? root.surface1 : root.surface0
+                            Text {
+                                anchors.centerIn: parent
+                                text: parent.modelData
+                                color: parent.current ? root.base : parent.used ? root.textC : root.overlay1
+                                font.family: root.font; font.pixelSize: 11; font.weight: Font.Bold
+                            }
+                            MouseArea { id: wsMa; anchors.fill: parent; hoverEnabled: true
+                                        onClicked: root.hypr("hl.dsp.focus({ workspace = " + parent.modelData + " })") }
                         }
                     }
                 }
@@ -375,12 +391,13 @@ ShellRoot {
                 BarButton {
                     visible: root.hasBattery
                     label: root.batPct + "%  " + root.batIcon(); iconFont: true; fontSize: 13; menu: "battery"; screen: bar.modelData
+                    tint: root.charging ? root.green : root.batPct <= 12 ? root.red : root.batPct <= 25 ? root.peach : root.green
                 }
-                BarButton { label: root.wifiIcon(); iconFont: true; menu: "wifi"; screen: bar.modelData }
-                BarButton { label: root.btOn ? (root.btConnected > 0 ? "󰂱" : "󰂯") : "󰂲"; iconFont: true; menu: "bt"; screen: bar.modelData }
-                BarButton { label: "󰍉"; iconFont: true; onClicked: root.sh("rofi -show drun") }
-                BarButton { label: "󰕮"; iconFont: true; menu: "cc"; screen: bar.modelData }
-                BarButton { label: Qt.formatDateTime(root.now, "ddd d MMM  h:mm AP"); menu: "clock"; screen: bar.modelData }
+                BarButton { label: root.wifiIcon(); iconFont: true; tint: root.wifiOn && root.wifiSsid !== "" ? root.blue : root.overlay1; menu: "wifi"; screen: bar.modelData }
+                BarButton { label: root.btOn ? (root.btConnected > 0 ? "󰂱" : "󰂯") : "󰂲"; iconFont: true; tint: root.btOn ? root.sapphire : root.overlay1; menu: "bt"; screen: bar.modelData }
+                BarButton { label: "󰍉"; iconFont: true; tint: root.textC; onClicked: root.sh("rofi -show drun") }
+                BarButton { label: "󰕮"; iconFont: true; tint: root.mauve; menu: "cc"; screen: bar.modelData }
+                BarButton { label: Qt.formatDateTime(root.now, "ddd d MMM  h:mm AP"); tint: root.lavender; bold: true; menu: "clock"; screen: bar.modelData }
             }
         }
     }
