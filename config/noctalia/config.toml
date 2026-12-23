@@ -15,6 +15,17 @@ directory = "@HOME@/Pictures/Wallpapers"
 [wallpaper.default]
 path = "@HOME@/Pictures/Wallpapers/webb-n159.jpg"
 
+# app search (Super + Space): Spotlight-style, just a search box and names
+[shell.launcher]
+layout = "simple"
+categories = false
+show_icons = false
+compact = true
+
+# typing "shut down", "restart", "lock" etc. also finds session actions
+[shell.launcher.providers.session]
+global = true
+
 # volume / brightness popup: lower middle of the screen, like macOS
 [osd]
 position = "bottom_center"
