@@ -23,3 +23,11 @@ hl.window_rule({
     match = { title = "^(Open File|Save File|Save As|Open Folder|File Operation Progress|Confirm to replace files)(.*)$" },
     float = true,
 })
+
+-- blur behind the see-through top bar, like macOS
+hl.layer_rule({
+    name  = "blur-waybar",
+    match = { namespace = "^waybar$" },
+    blur  = true,
+    ignore_alpha = 0.2,
+})

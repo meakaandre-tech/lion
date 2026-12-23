@@ -44,7 +44,7 @@ command -v pacman >/dev/null || { echo "pacman not found."; exit 1; }
 step "Installing Hyprland and the rice"
 NEW=(hyprland hyprlock hypridle hyprpolkitagent xdg-desktop-portal-hyprland xdg-desktop-portal-gtk
      waybar rofi mako foot swaybg ly
-     ttf-jetbrains-mono-nerd papirus-icon-theme adw-gtk-theme
+     ttf-jetbrains-mono-nerd inter-font papirus-icon-theme adw-gtk-theme
      brightnessctl playerctl pavucontrol blueman grim slurp wl-clipboard libnotify btop thunar
      networkmanager pipewire pipewire-pulse wireplumber bluez bluez-utils git curl)
 run sudo pacman -Syu --needed --noconfirm "${NEW[@]}"

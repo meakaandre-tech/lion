@@ -3,7 +3,7 @@
 A light Catppuccin Mocha Hyprland rice for Arch and CachyOS, installed with one command. Kept small for gaming.
 
 - **Hyprland** (0.55+ Lua config, split into `~/.config/hypr/conf/*.lua`): rounded windows, mauve→blue borders, blur, spring animations
-- **Waybar**: floating pills (workspaces, window title, clock, CPU, RAM, volume, brightness, Wi-Fi, Bluetooth, battery, power)
+- **Waybar** as a macOS-style menu bar: full width, thin, see-through with blur; logo (power menu) + app name + workspace dots on the left, CPU, RAM, battery, Bluetooth, Wi-Fi, brightness, volume and the clock on the right
 - **Rofi** launcher, **Mako** notifications, **Foot** terminal (JetBrains Mono Nerd Font), **hyprlock** lock screen, **hypridle**
 - **ly** as the login screen
 - GTK apps in dark Adwaita (adw-gtk3) with Papirus icons; three NASA wallpapers downloaded at install
@@ -57,7 +57,7 @@ On CachyOS with btrfs, take a snapshot first so you can boot back from the Limin
 | 3-finger swipe | Switch workspace |
 | Super + G | Gaming mode on/off |
 | Super + L | Lock |
-| Super + Escape | Power menu |
+| Super + Escape, or click the logo | Power menu (right-click the logo: app launcher) |
 | Super + N | Dismiss notifications |
 | Print / Shift + Print / Super + Shift + P | Screenshot area / screen / area (saved to ~/Pictures/Screenshots and copied) |
 | Super + Shift + R | Reload config |

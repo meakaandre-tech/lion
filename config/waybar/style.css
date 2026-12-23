@@ -1,62 +1,62 @@
-/* Waybar — Catppuccin Mocha, floating pills */
+/* Waybar — macOS-style menu bar, Catppuccin Mocha. Hyprland blurs what's behind it (conf/rules.lua). */
 @define-color base     #1e1e2e;
-@define-color mantle   #181825;
-@define-color crust    #11111b;
 @define-color surface0 #313244;
 @define-color surface1 #45475a;
+@define-color overlay1 #7f849c;
 @define-color text     #cdd6f4;
-@define-color subtext0 #a6adc8;
+@define-color subtext1 #bac2de;
 @define-color mauve    #cba6f7;
-@define-color blue     #89b4fa;
-@define-color sapphire #74c7ec;
-@define-color green    #a6e3a1;
-@define-color yellow   #f9e2af;
 @define-color peach    #fab387;
 @define-color red      #f38ba8;
-@define-color teal     #94e2d5;
-@define-color lavender #b4befe;
 
 * {
-    font-family: "JetBrainsMono Nerd Font", monospace;
+    font-family: "Inter", "SF Pro Text", "JetBrainsMono Nerd Font", sans-serif;
     font-size: 13px;
     min-height: 0;
     border: none;
+    border-radius: 0;
+    box-shadow: none;
 }
 
-window#waybar { background: transparent; color: @text; }
+window#waybar {
+    background: alpha(@base, 0.55);
+    border-bottom: 1px solid alpha(@surface1, 0.6);
+    color: @text;
+}
 
-tooltip { background: @base; border: 1px solid @surface1; border-radius: 10px; }
+tooltip { background: alpha(@base, 0.96); border: 1px solid @surface1; border-radius: 8px; }
 tooltip label { color: @text; }
 
-#custom-launcher, #workspaces, #window, #clock, #cpu, #memory, #pulseaudio, #backlight,
-#network, #bluetooth, #battery, #custom-power {
-    background: alpha(@base, 0.92);
-    border-radius: 10px;
-    padding: 0 12px;
-    margin: 0;
+/* every item: flat, hover shows a soft rounded highlight like macOS */
+#custom-logo, #window, #workspaces, #cpu, #memory, #battery, #bluetooth, #network, #backlight, #pulseaudio, #clock {
+    background: transparent;
+    color: @text;
+    padding: 0 9px;
+    margin: 3px 1px;
+    border-radius: 5px;
+}
+#custom-logo:hover, #cpu:hover, #memory:hover, #battery:hover, #bluetooth:hover, #network:hover,
+#backlight:hover, #pulseaudio:hover, #clock:hover {
+    background: alpha(@text, 0.14);
 }
 
-#custom-launcher { color: @blue; font-size: 16px; padding: 0 14px 0 12px; }
-#window { color: @subtext0; }
-window#waybar.empty #window { background: transparent; }
+/* icons use the Nerd Font, a bit larger */
+#custom-logo, #bluetooth, #network, #backlight, #pulseaudio {
+    font-family: "JetBrainsMono Nerd Font";
+    font-size: 15px;
+}
+#custom-logo { font-size: 17px; padding: 0 12px 0 14px; }
 
-#workspaces { padding: 0 4px; }
-#workspaces button { color: @surface1; padding: 0 6px; background: transparent; border-radius: 8px; }
-#workspaces button.active { color: @mauve; }
+#window { font-weight: bold; padding-left: 4px; }
+
+#workspaces { padding: 0 4px; margin-left: 6px; }
+#workspaces button { color: @overlay1; padding: 0 3px; background: transparent; font-size: 9px; }
+#workspaces button.active { color: @text; }
 #workspaces button.urgent { color: @red; }
-#workspaces button:hover { background: @surface0; color: @text; box-shadow: none; }
+#workspaces button:hover { background: transparent; color: @mauve; }
 
-#clock { color: @lavender; font-weight: bold; }
-#cpu { color: @teal; }
-#memory { color: @sapphire; }
-#pulseaudio { color: @peach; }
-#pulseaudio.muted { color: @surface1; }
-#backlight { color: @yellow; }
-#network { color: @green; }
-#network.disconnected { color: @red; }
-#bluetooth { color: @blue; }
-#battery { color: @green; }
-#battery.charging, #battery.plugged { color: @teal; }
+#cpu, #memory { color: @subtext1; font-size: 12px; }
 #battery.warning:not(.charging) { color: @peach; }
 #battery.critical:not(.charging) { color: @red; }
-#custom-power { color: @red; padding: 0 14px 0 12px; }
+#pulseaudio.muted { color: @overlay1; }
+#clock { padding-right: 14px; }
