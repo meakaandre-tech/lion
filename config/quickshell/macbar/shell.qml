@@ -34,6 +34,7 @@ ShellRoot {
     readonly property color sapphire: "#74c7ec"
     readonly property color lavender: "#b4befe"
     readonly property color crust: "#11111b"
+    readonly property color yellow: "#f9e2af"
     readonly property string font: "Inter"
     readonly property string icons: "JetBrainsMono Nerd Font"
     readonly property int barH: 28
@@ -659,6 +660,83 @@ ShellRoot {
                 }
             }
             Item { width: parent.width; height: 4 }
+        }
+    }
+
+    // ════════════════════════════ volume / brightness popup ════════════════════════════
+    // Apple's classic square: lower middle of the screen, big icon, 16 blocks, fades out.
+    // Volume shows by itself when it changes; brightness keys call:  qs -c macbar ipc call osd brightness
+    property string osdKind: "volume"
+    property real osdValue: 0
+    property bool osdShown: false
+    property bool osdReady: false           // don't pop up for the volume read at start-up
+    Timer { interval: 2500; running: true; onTriggered: root.osdReady = true }
+    Timer { id: osdHide; interval: 1400; onTriggered: root.osdShown = false }
+    function showOsd(kind, value) {
+        if (!osdReady || openMenu === "cc") return;     // the Control Center sliders already show the level
+        osdKind = kind; osdValue = Math.max(0, Math.min(1, value)); osdShown = true; osdHide.restart();
+    }
+    onVolumeChanged: showOsd("volume", volume)
+    onMutedChanged: showOsd("volume", muted ? 0 : volume)
+    Process {
+        id: brightOsdRead
+        command: ["sh", "-c", "echo $(brightnessctl get) $(brightnessctl max)"]
+        stdout: StdioCollector { onStreamFinished: { var p = text.trim().split(" "); if (p.length === 2 && +p[1] > 0) { root.brightness = +p[0] / +p[1]; root.showOsd("brightness", root.brightness); } } }
+    }
+    IpcHandler {
+        target: "osd"
+        function brightness(): void { brightOsdRead.running = true; }
+        function volume(): void { root.showOsd("volume", root.muted ? 0 : root.volume); }
+    }
+
+    Variants {
+        model: Quickshell.screens
+        PanelWindow {
+            id: osdWin
+            required property var modelData
+            screen: modelData
+            readonly property bool here: Hyprland.focusedMonitor === null || Hyprland.focusedMonitor.name === modelData.name
+            visible: here && (root.osdShown || osdBox.opacity > 0)
+            anchors { bottom: true }
+            margins { bottom: Math.round(modelData.height * 0.14) }
+            implicitWidth: 200; implicitHeight: 200
+            exclusionMode: ExclusionMode.Ignore
+            color: "transparent"
+            mask: Region {}                                   // clicks go straight through
+            WlrLayershell.namespace: "macbar-osd"
+            WlrLayershell.layer: WlrLayer.Overlay
+            WlrLayershell.keyboardFocus: WlrKeyboardFocus.None
+
+            Rectangle {
+                id: osdBox
+                anchors.fill: parent
+                radius: 22
+                color: Qt.rgba(0.094, 0.094, 0.145, 0.88)       // mantle
+                border.width: 1; border.color: root.surface0
+                opacity: root.osdShown ? 1 : 0
+                Behavior on opacity { NumberAnimation { duration: root.osdShown ? 90 : 450 } }
+
+                Text {
+                    anchors { horizontalCenter: parent.horizontalCenter; top: parent.top; topMargin: 34 }
+                    text: root.osdKind === "brightness" ? "󰃠"
+                        : (root.muted || root.osdValue === 0) ? "󰝟" : root.osdValue < 0.34 ? "󰕿" : root.osdValue < 0.67 ? "󰖀" : "󰕾"
+                    color: root.textC
+                    font.family: root.icons; font.pixelSize: 96
+                }
+                Row {                                         // 16 blocks
+                    anchors { horizontalCenter: parent.horizontalCenter; bottom: parent.bottom; bottomMargin: 30 }
+                    spacing: 2
+                    Repeater {
+                        model: 16
+                        Rectangle {
+                            required property int index
+                            width: 8; height: 8; radius: 1
+                            color: index < Math.round(root.osdValue * 16) && !(root.osdKind === "volume" && root.muted)
+                                   ? (root.osdKind === "brightness" ? root.yellow : root.lavender) : root.surface1
+                        }
+                    }
+                }
+            }
         }
     }
 }

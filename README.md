@@ -6,6 +6,7 @@ A light Catppuccin Mocha Hyprland rice for Arch and CachyOS, installed with one 
 - **A macOS-style menu bar** (Quickshell, `~/.config/quickshell/macbar`): full width, thin, see-through with blur, with real dropdown menus
   - left: **logo menu** (About This Computer, Software Update…, Force Quit…, Sleep / Restart… / Shut Down…, Lock Screen, Log Out), **app menu** (bold app name: open apps, new terminal, Hide / Quit app), **Window** (float, zoom, full screen, move to workspace, close), **Go** (Home, Downloads, Pictures, Screenshots, workspaces), workspace dots
   - right: **battery** (source, time left, power mode, gaming mode), **Wi-Fi** (on/off, nearby networks, click to join), **Bluetooth** (on/off, paired devices, click to connect), **Spotlight** (Rofi), **Control Center** (Wi-Fi, Bluetooth, Do Not Disturb and Gaming Mode tiles, brightness and volume sliders, Now Playing), **clock** (calendar)
+  - Apple-style **volume / brightness popup**: the square in the lower middle with an icon and 16 blocks
   - no app menus like File / Edit: Wayland apps don't share those
 - **Rofi** launcher, **Mako** notifications, **Foot** terminal (JetBrains Mono Nerd Font), **hyprlock** lock screen, **hypridle**
 - **ly** as the login screen

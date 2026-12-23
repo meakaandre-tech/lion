@@ -28,7 +28,7 @@ hl.window_rule({
 -- (ignore_alpha: only the visible parts are blurred, not the invisible click-catcher behind an open menu)
 hl.layer_rule({
     name  = "blur-macbar",
-    match = { namespace = "^(macbar|macbar-menu)$" },
+    match = { namespace = "^(macbar|macbar-menu|macbar-osd)$" },
     blur  = true,
     ignore_alpha = 0.2,
 })
