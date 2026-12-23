@@ -1,7 +1,0 @@
-# greetd: show the Lion login screen (lion/install.sh)
-[terminal]
-vt = 1
-
-[default_session]
-command = "/usr/local/bin/lion-greeter"
-user = "greeter"

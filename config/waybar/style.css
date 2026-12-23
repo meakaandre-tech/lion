@@ -1,0 +1,62 @@
+/* Waybar — Catppuccin Mocha, floating pills */
+@define-color base     #1e1e2e;
+@define-color mantle   #181825;
+@define-color crust    #11111b;
+@define-color surface0 #313244;
+@define-color surface1 #45475a;
+@define-color text     #cdd6f4;
+@define-color subtext0 #a6adc8;
+@define-color mauve    #cba6f7;
+@define-color blue     #89b4fa;
+@define-color sapphire #74c7ec;
+@define-color green    #a6e3a1;
+@define-color yellow   #f9e2af;
+@define-color peach    #fab387;
+@define-color red      #f38ba8;
+@define-color teal     #94e2d5;
+@define-color lavender #b4befe;
+
+* {
+    font-family: "JetBrainsMono Nerd Font", monospace;
+    font-size: 13px;
+    min-height: 0;
+    border: none;
+}
+
+window#waybar { background: transparent; color: @text; }
+
+tooltip { background: @base; border: 1px solid @surface1; border-radius: 10px; }
+tooltip label { color: @text; }
+
+#custom-launcher, #workspaces, #window, #clock, #cpu, #memory, #pulseaudio, #backlight,
+#network, #bluetooth, #battery, #custom-power {
+    background: alpha(@base, 0.92);
+    border-radius: 10px;
+    padding: 0 12px;
+    margin: 0;
+}
+
+#custom-launcher { color: @blue; font-size: 16px; padding: 0 14px 0 12px; }
+#window { color: @subtext0; }
+window#waybar.empty #window { background: transparent; }
+
+#workspaces { padding: 0 4px; }
+#workspaces button { color: @surface1; padding: 0 6px; background: transparent; border-radius: 8px; }
+#workspaces button.active { color: @mauve; }
+#workspaces button.urgent { color: @red; }
+#workspaces button:hover { background: @surface0; color: @text; box-shadow: none; }
+
+#clock { color: @lavender; font-weight: bold; }
+#cpu { color: @teal; }
+#memory { color: @sapphire; }
+#pulseaudio { color: @peach; }
+#pulseaudio.muted { color: @surface1; }
+#backlight { color: @yellow; }
+#network { color: @green; }
+#network.disconnected { color: @red; }
+#bluetooth { color: @blue; }
+#battery { color: @green; }
+#battery.charging, #battery.plugged { color: @teal; }
+#battery.warning:not(.charging) { color: @peach; }
+#battery.critical:not(.charging) { color: @red; }
+#custom-power { color: @red; padding: 0 14px 0 12px; }

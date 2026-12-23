@@ -1,0 +1,59 @@
+/* Rofi — Catppuccin Mocha app launcher (SUPER + Space) */
+configuration {
+    modi: "drun,run,window";
+    show-icons: true;
+    icon-theme: "Papirus-Dark";
+    display-drun: "";
+    display-run: "";
+    display-window: "";
+    drun-display-format: "{name}";
+    font: "JetBrainsMono Nerd Font 12";
+}
+
+* {
+    base: #1e1e2ef0;
+    surface0: #313244;
+    surface1: #45475a;
+    text: #cdd6f4;
+    subtext0: #a6adc8;
+    mauve: #cba6f7;
+    blue: #89b4fa;
+
+    background-color: transparent;
+    text-color: @text;
+    margin: 0;
+    padding: 0;
+    spacing: 0;
+}
+
+window {
+    width: 560px;
+    background-color: @base;
+    border: 2px;
+    border-color: @mauve;
+    border-radius: 14px;
+    location: center;
+}
+
+mainbox { padding: 14px; spacing: 12px; }
+
+inputbar {
+    background-color: @surface0;
+    border-radius: 10px;
+    padding: 10px 14px;
+    spacing: 10px;
+    children: [ prompt, entry ];
+}
+prompt { text-color: @blue; }
+entry { placeholder: "Search"; placeholder-color: @subtext0; cursor: text; }
+
+listview { lines: 8; columns: 1; fixed-height: false; scrollbar: false; spacing: 4px; }
+
+element { padding: 8px 12px; border-radius: 8px; spacing: 12px; }
+element normal.normal, element alternate.normal { background-color: transparent; }
+element selected.normal { background-color: @surface1; text-color: @mauve; }
+element-icon { size: 24px; }
+element-text { vertical-align: 0.5; text-color: inherit; }
+
+message { background-color: @surface0; border-radius: 10px; padding: 8px 12px; }
+textbox { text-color: @text; }

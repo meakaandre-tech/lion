@@ -1,7 +1,0 @@
-#!/bin/sh
-# lion-greeter: what greetd runs (as the "greeter" account). Starts a tiny Hyprland that only shows the login screen.
-STATE=/var/lib/lion-greeter
-export XDG_SESSION_TYPE=wayland
-export XDG_CURRENT_DESKTOP=Hyprland
-export LION_GREETER_STATE="$STATE"
-exec Hyprland -c /usr/local/share/lion-greeter/hyprland.lua >>"$STATE/hyprland.log" 2>&1
