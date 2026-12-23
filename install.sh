@@ -84,7 +84,10 @@ for d in hypr rofi mako foot quickshell/macbar; do
     run cp -R "$HERE/config/$d" "$HOME/.config/$d"
 done
 backup "$HOME/.config/waybar"     # the previous version of this rice used Waybar
-run chmod +x "$HOME/.config/hypr/scripts/gamemode.sh" "$HOME/.config/hypr/scripts/powermenu.sh" "$HOME/.config/hypr/scripts/wallpaper.sh"
+run chmod +x "$HOME/.config/hypr/scripts/gamemode.sh" "$HOME/.config/hypr/scripts/powermenu.sh" "$HOME/.config/hypr/scripts/wallpaper.sh" "$HOME/.config/hypr/scripts/update-lion.sh"
+# remember where this repo is, for "Update Lion…" in the logo menu
+run mkdir -p "$HOME/.config/lion"
+if [ "$DRY" = 0 ]; then printf '%s\n' "$HERE" > "$HOME/.config/lion/repo"; fi
 
 # GTK: dark Adwaita (adw-gtk3) + Papirus icons, to match
 for v in gtk-3.0 gtk-4.0; do

@@ -73,6 +73,12 @@ On CachyOS with btrfs, take a snapshot first so you can boot back from the Limin
 - Keys: `~/.config/hypr/conf/binds.lua`; startup apps: `conf/autostart.lua`; window rules: `conf/rules.lua`
 - Wallpaper: put an image path first in `~/.config/hypr/scripts/wallpaper.sh`
 
+## Updating
+
+Logo menu → **Update Lion…** (or run `sh ~/.config/hypr/scripts/update-lion.sh`). It pulls the latest version, copies the new configs in (your current ones go to `~/.local/share/lion-backup/<date>/` first), reloads Hyprland and restarts the bar. If an update also changes `install.sh`, it tells you to run `bash ~/lion/install.sh --keep-old`.
+
+**Software Update…** in the same menu updates the system (`sudo pacman -Syu`).
+
 ## Undo
 
 - Configs: the previous ones are in `~/.local/share/lion-backup/<date>/`
