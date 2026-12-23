@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
-# A light Catppuccin Mocha Hyprland rice for Arch / CachyOS: Hyprland + a macOS-style Quickshell menu bar + Rofi + Mako
-# + Foot + hyprlock/hypridle,
-# logging in with ly. Kept small for gaming: no tray applets, and SUPER + G turns all effects and the bar off.
+# Lion: a Catppuccin Hyprland desktop for Arch / CachyOS, using the Noctalia shell (bar, launcher, Control Center,
+# notifications, volume/brightness popups, lock screen, wallpaper) + Foot, logging in with ly.
+# SUPER + G (gaming mode) turns all effects off and closes Noctalia to free RAM.
 #
 #   git clone https://github.com/meakaandre-tech/lion && bash lion/install.sh
 #
@@ -43,10 +43,10 @@ command -v pacman >/dev/null || { echo "pacman not found."; exit 1; }
 
 # ───────────── 1. packages ─────────────
 step "Installing Hyprland and the rice"
-NEW=(hyprland hyprlock hypridle hyprpolkitagent xdg-desktop-portal-hyprland xdg-desktop-portal-gtk
-     quickshell rofi mako foot swaybg ly fastfetch
+NEW=(hyprland noctalia xdg-desktop-portal-hyprland xdg-desktop-portal-gtk
+     foot ly fastfetch
      ttf-jetbrains-mono-nerd inter-font papirus-icon-theme adw-gtk-theme
-     brightnessctl playerctl pavucontrol blueman grim slurp wl-clipboard libnotify btop thunar
+     brightnessctl playerctl pavucontrol wl-clipboard libnotify btop thunar
      networkmanager pipewire pipewire-pulse wireplumber bluez bluez-utils git curl)
 run sudo pacman -Syu --needed --noconfirm "${NEW[@]}"
 if [ "$DRY" = 0 ]; then
@@ -78,13 +78,14 @@ fi
 # ───────────── 3. configs ─────────────
 step "Installing the configs"
 run mkdir -p "$HOME/.config"
-for d in hypr rofi mako foot quickshell/macbar; do
+for d in hypr foot noctalia; do
     backup "$HOME/.config/$d"
-    run mkdir -p "$(dirname "$HOME/.config/$d")"
     run cp -R "$HERE/config/$d" "$HOME/.config/$d"
 done
-backup "$HOME/.config/waybar"     # the previous version of this rice used Waybar
-run chmod +x "$HOME/.config/hypr/scripts/gamemode.sh" "$HOME/.config/hypr/scripts/powermenu.sh" "$HOME/.config/hypr/scripts/wallpaper.sh" "$HOME/.config/hypr/scripts/update-lion.sh"
+run sed -i "s|@HOME@|$HOME|g" "$HOME/.config/noctalia/config.toml"
+# configs from earlier versions of this rice (Waybar, Rofi, Mako, the Quickshell bar)
+for d in waybar rofi mako quickshell/macbar; do backup "$HOME/.config/$d"; done
+run chmod +x "$HOME/.config/hypr/scripts/gamemode.sh" "$HOME/.config/hypr/scripts/update-lion.sh"
 # remember where this repo is, for "Update Lion…" in the logo menu
 run mkdir -p "$HOME/.config/lion"
 if [ "$DRY" = 0 ]; then printf '%s\n' "$HERE" > "$HOME/.config/lion/repo"; fi
@@ -104,7 +105,7 @@ if [ "$DRY" = 0 ] && command -v gsettings >/dev/null; then
     gsettings set org.gnome.desktop.interface icon-theme Papirus-Dark 2>/dev/null || true
 fi
 
-# wallpapers: three NASA images (downloaded, not stored in the repo); the first one that downloads is used
+# wallpapers: three NASA images (downloaded, not stored in the repo); Noctalia shows N159 and lists the others
 WP="$HOME/Pictures/Wallpapers"; run mkdir -p "$WP"
 while read -r name url; do
     if [ "$DRY" = 0 ] && [ ! -s "$WP/$name" ]; then
@@ -131,6 +132,7 @@ PKGS_OLD=(plasma-meta kde-applications-meta plasma-desktop plasma-workspace kwin
           dwm xmonad herbstluftwm fluxbox icewm
           polybar dunst swaync wofi nwg-dock-hyprland hyprpanel aylurs-gtk-shell
           noctalia-shell dms-shell mangowc mango cosmic-session awww mpvpaper waybar
+          quickshell rofi mako swaybg hyprlock hypridle hyprpolkitagent grim slurp
           konsole dolphin kate ark gwenview okular spectacle discover plasma-nm plasma-pa kitty)
 CACHY_DE=$(pacman -Qq 2>/dev/null | grep -E '^cachyos-.+-settings$' | grep -vE '^cachyos-(settings|zsh-config|fish-config)$' || true)
 REMOVE=$( { for g in "${GROUPS_OLD[@]}"; do pacman -Qgq "$g" 2>/dev/null || true; done; installed "${PKGS_OLD[@]}"; echo "$CACHY_DE"; } | sort -u)
@@ -148,7 +150,7 @@ fi
 REMOVE=$(comm -23 <(printf '%s\n' $REMOVE | sort -u) <(printf '%s\n' $PROTECT | sort -u) | tr '\n' ' ')
 
 OLDCONF=()
-for p in "$HOME"/.config/{kdeglobals,kdedefaults,KDE,kde.org,kwin*,k*rc,plasma*,powermanagementprofilesrc,powerdevilrc,baloo*,breezerc,akonadi*,kactivitymanagerd*,Trolltech.conf,dolphinrc,konsolerc,katerc,gnome-*,xfce4,lxqt,cinnamon,mate,sway,i3,i3status,bspwm,sxhkd,awesome,openbox,qtile,river,niri,wayfire,labwc,polybar,dunst,swaync,wofi,kitty,noctalia} \
+for p in "$HOME"/.config/{kdeglobals,kdedefaults,KDE,kde.org,kwin*,k*rc,plasma*,powermanagementprofilesrc,powerdevilrc,baloo*,breezerc,akonadi*,kactivitymanagerd*,Trolltech.conf,dolphinrc,konsolerc,katerc,gnome-*,xfce4,lxqt,cinnamon,mate,sway,i3,i3status,bspwm,sxhkd,awesome,openbox,qtile,river,niri,wayfire,labwc,polybar,dunst,swaync,wofi,kitty} \
          "$HOME"/.local/share/{plasma*,kwalletd,kactivitymanagerd,baloo,konsole,dolphin,kscreen,kded*,kxmlgui5,sddm}; do
     [ -e "$p" ] && OLDCONF+=("$p")
 done

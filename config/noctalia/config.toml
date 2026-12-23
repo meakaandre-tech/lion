@@ -1,0 +1,69 @@
+# Noctalia (bar, launcher, Control Center, notifications, popups, lock screen, wallpaper) — Lion's settings.
+# Anything you change in Noctalia's own Settings window (Super + ,) is saved separately and wins over this file.
+# Docs: https://docs.noctalia.dev   ·   @HOME@ is replaced with your home folder when Lion installs this file.
+
+[theme]
+mode = "dark"
+source = "builtin"
+builtin = "Catppuccin"
+
+[wallpaper]
+enabled = true
+fill_mode = "crop"
+directory = "@HOME@/Pictures/Wallpapers"
+
+[wallpaper.default]
+path = "@HOME@/Pictures/Wallpapers/webb-n159.jpg"
+
+# volume / brightness popup: lower middle of the screen, like macOS
+[osd]
+position = "bottom_center"
+orientation = "horizontal"
+offset_y = 120
+hide_delay_ms = 1400
+
+# lock after 5 minutes idle, screen off after 5.5 (apps that block idle, like games and videos, pause this)
+[idle.behavior.lock]
+enabled = true
+timeout = 300
+action = "lock"
+
+[idle.behavior.screen-off]
+enabled = true
+timeout = 330
+action = "screen_off"
+
+# full-width macOS-style top bar: launcher + app name on the left, workspaces in the middle, status + clock on the right
+[bar.main]
+position = "top"
+thickness = 30
+radius = 0
+margin_ends = 0
+margin_edge = 0
+padding = 10
+widget_spacing = 4
+background_opacity = 0.95
+compositor_blur = true
+shadow = false
+capsule = false
+start  = ["launcher", "active-window"]
+center = ["workspaces"]
+end    = ["tray", "network", "bluetooth", "volume", "brightness", "battery", "lion-update", "control-center", "clock", "session"]
+
+# numbered workspaces: current one highlighted, only ones that are in use
+[widget.workspaces]
+style = "regular"
+show_labels = true
+label_source = "id"
+hide_when_empty = true
+focused_color = "primary"
+occupied_color = "surface_container_high"
+empty_color = "surface_container"
+
+# "Update Lion" button: click to update (progress shows as notifications)
+[widget.lion-update]
+type = "custom_button"
+glyph = "refresh"
+tooltip = "Update Lion"
+[widget.lion-update.actions]
+left = "exec sh @HOME@/.config/hypr/scripts/update-lion.sh"

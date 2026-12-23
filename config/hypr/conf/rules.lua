@@ -24,11 +24,23 @@ hl.window_rule({
     float = true,
 })
 
--- blur behind the see-through menu bar and its dropdowns, like macOS
--- (ignore_alpha: only the visible parts are blurred, not the invisible click-catcher behind an open menu)
+-- Noctalia (from its Hyprland guide): it animates its own surfaces, so no Hyprland layer animations; blur behind them
 hl.layer_rule({
-    name  = "blur-macbar",
-    match = { namespace = "^(macbar|macbar-menu|macbar-osd)$" },
-    blur  = true,
-    ignore_alpha = 0.2,
+    name  = "noctalia-no-anim",
+    match = { namespace = "^noctalia-(bar-.+|notification|dock|panel|attached-panel|osd|window-switcher)$" },
+    no_anim = true,
+})
+hl.layer_rule({
+    name  = "noctalia-blur",
+    match = { namespace = "^noctalia-(bar-.+|notification|dock|panel|attached-panel|osd|window-switcher)$" },
+    ignore_alpha = 0.5,
+    blur = true,
+    blur_popups = true,
+})
+-- Noctalia's Settings window (Super + ,) floats
+hl.window_rule({
+    name  = "float-noctalia-settings",
+    match = { class = "dev.noctalia.Noctalia" },
+    float = true,
+    size  = "monitor_w*0.5625 monitor_h*0.85",
 })

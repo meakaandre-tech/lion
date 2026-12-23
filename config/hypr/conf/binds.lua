@@ -1,15 +1,18 @@
 local mod      = "SUPER"
 local terminal = "footclient"
 local files    = "thunar"
-local launcher = "rofi -show drun"
+local ipc      = "noctalia msg "
 
 -- apps
 hl.bind(mod .. " + Return", hl.dsp.exec_cmd(terminal))
 hl.bind(mod .. " + Tab",    hl.dsp.exec_cmd(terminal))
-hl.bind(mod .. " + Space",  hl.dsp.exec_cmd(launcher))
-hl.bind(mod .. " + D",      hl.dsp.exec_cmd(launcher))
+hl.bind(mod .. " + Space",  hl.dsp.exec_cmd(ipc .. "panel-toggle launcher"))
+hl.bind(mod .. " + D",      hl.dsp.exec_cmd(ipc .. "panel-toggle launcher"))
 hl.bind(mod .. " + E",      hl.dsp.exec_cmd(files))
-hl.bind(mod .. " + B",      hl.dsp.exec_cmd("xdg-open https://"))
+hl.bind(mod .. " + C",      hl.dsp.exec_cmd(ipc .. "panel-toggle control-center"))
+hl.bind(mod .. " + comma",  hl.dsp.exec_cmd(ipc .. "settings-toggle"))
+hl.bind("ALT + Tab",         hl.dsp.exec_cmd(ipc .. "window-switcher hold"))
+hl.bind("ALT + SHIFT + Tab", hl.dsp.exec_cmd(ipc .. "window-switcher hold reverse"))
 
 -- windows
 hl.bind(mod .. " + Q",         hl.dsp.window.close())
@@ -39,26 +42,25 @@ hl.bind(mod .. " + mouse_down", hl.dsp.focus({ workspace = "e+1" }))
 hl.bind(mod .. " + mouse_up",   hl.dsp.focus({ workspace = "e-1" }))
 
 -- session
-hl.bind(mod .. " + L",         hl.dsp.exec_cmd("loginctl lock-session"))
-hl.bind(mod .. " + Escape",    hl.dsp.exec_cmd("sh ~/.config/hypr/scripts/powermenu.sh"))
+hl.bind(mod .. " + L",         hl.dsp.exec_cmd(ipc .. "session lock"))
+hl.bind(mod .. " + Escape",    hl.dsp.exec_cmd(ipc .. "session"))
 hl.bind(mod .. " + SHIFT + R", hl.dsp.exec_cmd("hyprctl reload"))
 hl.bind(mod .. " + SHIFT + E", hl.dsp.exit())
-hl.bind(mod .. " + N",         hl.dsp.exec_cmd("makoctl dismiss --all"))
+hl.bind(mod .. " + N",         hl.dsp.exec_cmd(ipc .. "notification-clear-active"))
 hl.bind(mod .. " + G",         hl.dsp.exec_cmd("sh ~/.config/hypr/scripts/gamemode.sh"))   -- gaming mode on/off
 
--- screenshots (also copied to the clipboard)
-local shots = "mkdir -p ~/Pictures/Screenshots && f=~/Pictures/Screenshots/$(date +%Y-%m-%d_%H-%M-%S).png && "
-hl.bind("Print",         hl.dsp.exec_cmd(shots .. "grim -g \"$(slurp)\" \"$f\" && wl-copy < \"$f\" && notify-send 'Screenshot' \"$f\""))
-hl.bind("SHIFT + Print", hl.dsp.exec_cmd(shots .. "grim \"$f\" && wl-copy < \"$f\" && notify-send 'Screenshot' \"$f\""))
-hl.bind(mod .. " + SHIFT + P", hl.dsp.exec_cmd(shots .. "grim -g \"$(slurp)\" \"$f\" && wl-copy < \"$f\" && notify-send 'Screenshot' \"$f\""))
+-- screenshots
+hl.bind("Print",               hl.dsp.exec_cmd(ipc .. "screenshot-region"))
+hl.bind("SHIFT + Print",       hl.dsp.exec_cmd(ipc .. "screenshot-fullscreen"))
+hl.bind(mod .. " + SHIFT + P", hl.dsp.exec_cmd(ipc .. "screenshot-region"))
 
--- laptop keys
-hl.bind("XF86AudioRaiseVolume",  hl.dsp.exec_cmd("wpctl set-volume -l 1 @DEFAULT_AUDIO_SINK@ 5%+"), { locked = true, repeating = true })
-hl.bind("XF86AudioLowerVolume",  hl.dsp.exec_cmd("wpctl set-volume @DEFAULT_AUDIO_SINK@ 5%-"),      { locked = true, repeating = true })
-hl.bind("XF86AudioMute",         hl.dsp.exec_cmd("wpctl set-mute @DEFAULT_AUDIO_SINK@ toggle"),     { locked = true })
-hl.bind("XF86AudioMicMute",      hl.dsp.exec_cmd("wpctl set-mute @DEFAULT_AUDIO_SOURCE@ toggle"),   { locked = true })
-hl.bind("XF86MonBrightnessUp",   hl.dsp.exec_cmd("brightnessctl -e4 -n2 set 5%+ && qs -c macbar ipc call osd brightness"), { locked = true, repeating = true })
-hl.bind("XF86MonBrightnessDown", hl.dsp.exec_cmd("brightnessctl -e4 -n2 set 5%- && qs -c macbar ipc call osd brightness"), { locked = true, repeating = true })
+-- laptop keys (Noctalia shows the popup)
+hl.bind("XF86AudioRaiseVolume",  hl.dsp.exec_cmd(ipc .. "volume-up"),       { locked = true, repeating = true })
+hl.bind("XF86AudioLowerVolume",  hl.dsp.exec_cmd(ipc .. "volume-down"),     { locked = true, repeating = true })
+hl.bind("XF86AudioMute",         hl.dsp.exec_cmd(ipc .. "volume-mute"),     { locked = true })
+hl.bind("XF86AudioMicMute",      hl.dsp.exec_cmd(ipc .. "mic-mute"),        { locked = true })
+hl.bind("XF86MonBrightnessUp",   hl.dsp.exec_cmd(ipc .. "brightness-up"),   { locked = true, repeating = true })
+hl.bind("XF86MonBrightnessDown", hl.dsp.exec_cmd(ipc .. "brightness-down"), { locked = true, repeating = true })
 hl.bind("XF86AudioNext",  hl.dsp.exec_cmd("playerctl next"),       { locked = true })
 hl.bind("XF86AudioPause", hl.dsp.exec_cmd("playerctl play-pause"), { locked = true })
 hl.bind("XF86AudioPlay",  hl.dsp.exec_cmd("playerctl play-pause"), { locked = true })
